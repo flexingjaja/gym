@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Programme UnitGym - Mobile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-app: #f8fafc; 
+            --primary: #0f172a; 
+            --accent: #2563eb; 
+            --card-radius: 24px;
+        }
+        
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: #111827; 
+            margin: 0; min-height: 100vh; 
+            display: flex; align-items: center; justify-content: center; 
+            padding: 20px; /* Petite marge de sécurité sur mobile */
+        }
+
+        /* --- FRAME MOBILE (AJUSTÉE) --- */
+        .app-container {
+            background: var(--bg-app);
+            width: 100%; 
+            
+            /* C'EST ICI LE CHANGEMENT : Hauteur automatique */
+            height: auto; 
+            max-height: 90vh; /* Ne dépasse jamais 90% de l'écran */
+            
+            max-width: 390px; 
+            display: flex; flex-direction: column; 
+            position: relative; overflow: hidden;
+            border-radius: 30px; /* Arrondi par défaut même sur mobile */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        @media (min-width: 500px) {
+            .app-container { 
+                border-radius: 40px; 
+                border: 8px solid #1f2937;
+                box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+                max-height: 85vh; /* Un peu plus petit sur PC pour l'esthétique */
+            }
+        }
+
+        /* --- HEADER --- */
+        .app-header {
+            background: white; padding: 20px 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-shrink: 0; box-shadow: 0 4px 20px rgba(0,0,0,0.03); z-index: 10;
+        }
+        .brand { font-size: 1.4rem; font-weight: 900; color: var(--primary); display: flex; align-items: center; gap: 10px; letter-spacing: -0.5px; }
+        .brand i { color: var(--accent); font-size: 1.2rem; }
+        .tag { background: #eff6ff; color: var(--accent); padding: 6px 12px; border-radius: 12px; font-weight: 700; font-size: 0.75rem; }
+
+        /* --- SCROLL AREA --- */
+        .content-scroll {
+            /* On laisse le contenu pousser la hauteur, mais on scroll si ça dépasse max-height */
+            overflow-y: auto; 
+            padding: 20px;
+            padding-bottom: 20px; 
+        }
+
+        /* --- EXERCICE CARD --- */
+        .exercise-card {
+            background: white; border-radius: var(--card-radius); padding: 20px;
+            margin-bottom: 15px; /* Réduit un peu l'espace entre les cartes */
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+            transition: 0.3s; border: 1px solid transparent;
+        }
+        .exercise-card:last-child { margin-bottom: 0; } /* Pas de marge sous le dernier */
+
+        .card-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .card-title { font-weight: 800; font-size: 1.1rem; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        
+        .card-index { 
+            background: var(--primary); color: white; 
+            width: 26px; height: 26px; border-radius: 50%; 
+            display: flex; align-items: center; justify-content: center; 
+            flex-shrink: 0; font-size: 0.8rem; font-weight: 700; line-height: 1; padding-top: 1px;
+        }
+        
+        .card-toggle { color: #cbd5e1; font-size: 1.2rem; transition: 0.3s; }
+        
+        .card-body { 
+            display: none; 
+            margin-top: 20px; padding-top: 20px; border-top: 2px dashed #f1f5f9; 
+            animation: slideDown 0.3s ease;
+        }
+        
+        .exercise-card.open { border-color: var(--accent); }
+        .exercise-card.open .card-toggle { transform: rotate(180deg); color: var(--accent); }
+        .exercise-card.open .card-body { display: block; }
+
+        /* --- VISUEL GIF --- */
+        .gif-frame {
+            width: 100%; height: 180px; background: white; 
+            border-radius: 16px; overflow: hidden; margin-bottom: 15px;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; border: 1px solid #f1f5f9;
+        }
+        .gif-frame img { 
+            width: 100%; height: 100%; object-fit: contain; 
+        }
+        .gif-placeholder { color: #94a3b8; font-weight: 700; font-size: 0.8rem; text-align: center; }
+
+        .tips-box {
+            background: #eff6ff; padding: 12px; border-radius: 12px;
+            font-size: 0.85rem; color: #1e3a8a; font-weight: 600; line-height: 1.4;
+            display: flex; gap: 10px; align-items: flex-start; margin-bottom: 15px;
+        }
+
+        /* --- LISTE DES SÉRIES --- */
+        .sets-list { display: flex; flex-direction: column; gap: 8px; }
+        .set-row {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #f8fafc; padding: 10px 15px; border-radius: 12px;
+            font-weight: 700; color: var(--primary); font-size: 0.9rem;
+        }
+        .set-label { color: var(--accent); }
+        .set-target { color: var(--text-muted); font-size: 0.85rem; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="app-header">
+            <div class="brand"><i class="fa-solid fa-bolt"></i> OPTIPERFS</div>
+            <div class="tag">UnitGym</div>
+        </div>
+
+        <div class="content-scroll">
+            <div id="exercise-list"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const EXERCISES = [
+            { 
+                name: "Presse à Cuisses", sets: 4, reps: "10-12", 
+                tips: "Pieds largeur épaules. Ne tends jamais les jambes à fond.", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2022/08/presse-a-cuisses-inclinee.gif"
+            },
+            { 
+                name: "Développé Assis", sets: 4, reps: "10-12", 
+                tips: "Poignées niveau poitrine. Coudes alignés au buste (attention épaule).", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2022/11/developpe-machine-assis-pectoraux.gif" 
+            },
+            { 
+                name: "Tirage Vertical", sets: 4, reps: "10-12", 
+                tips: "Tire vers le haut des pecs. PAS derrière la nuque.", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2021/11/tirage-vertical-poitrine.gif" 
+            },
+            { 
+                name: "Leg Curl Assis", sets: 3, reps: "12-15", 
+                tips: "Contrôle la descente (2 secondes).", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2022/02/leg-curl-assis-machine.gif" 
+            },
+            { 
+                name: "Élévations Latérales", sets: 3, reps: "15-20", 
+                tips: "Hauteur épaule max. Bras presque tendus.", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2022/02/elevation-laterale-machine.gif" 
+            },
+            { 
+                name: "Rowing Assis (Machine)", sets: 3, reps: "12", 
+                tips: "Colle ton torse au coussin. Tire en serrant les omoplates.", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2022/01/rowing-assis-machine-hammer-strenght.gif" 
+            },
+            { 
+                name: "Machine à Abdos", sets: 3, reps: "15-20", 
+                tips: "Expire tout l'air en t'enroulant.", 
+                gif: "https://www.docteur-fitness.com/wp-content/uploads/2022/04/crunch-machine-abdos.gif" 
+            }
+        ];
+
+        function init() {
+            const list = document.getElementById('exercise-list');
+            
+            EXERCISES.forEach((ex, idx) => {
+                const div = document.createElement('div');
+                div.className = 'exercise-card';
+                // Toggle l'ouverture au clic
+                div.onclick = function(e) { this.classList.toggle('open'); };
+
+                let gifHtml = ex.gif ? `<img src="${ex.gif}">` : `<div class="gif-placeholder">Pas d'image</div>`;
+
+                let setsHtml = '';
+                for(let i=1; i<=ex.sets; i++) {
+                    setsHtml += `
+                        <div class="set-row">
+                            <span class="set-label">Série ${i}</span>
+                            <span class="set-target">${ex.reps} reps</span>
+                        </div>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-title">
+                            <div class="card-index">${idx + 1}</div> ${ex.name}
+                        </div>
+                        <i class="fa-solid fa-chevron-down card-toggle"></i>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="gif-frame">${gifHtml}</div>
+                        <div class="tips-box">
+                            <i class="fa-solid fa-circle-info" style="color:#2563eb; margin-top:2px;"></i>
+                            <div>${ex.tips}</div>
+                        </div>
+                        <div class="sets-list">
+                            ${setsHtml}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
